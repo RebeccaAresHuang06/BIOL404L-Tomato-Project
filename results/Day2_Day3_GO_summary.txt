@@ -1,0 +1,3 @@
+genes higher on Day 3: 156  lower on Day 3: 217 
+GO terms (higher on Day 3): 0 
+GO terms (lower on Day 3): 9 

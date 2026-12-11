@@ -1,0 +1,17 @@
+﻿Taxon,Tissue,SRS_Numbers,Days Post Infection,Replicate,Accession,Quant_Folders
+Solanum lycopersicum,Leaves,SRS5681939,3,4,SRR10485594,Salmon_Quant/Slyc_Day3_Rep4_Quant/
+Solanum lycopersicum,Leaves,SRS5681938,3,3,SRR10485593,Salmon_Quant/Slyc_Day3_Rep3_Quant/
+Solanum lycopersicum,Leaves,SRS5681937,3,2,SRR10485592,Salmon_Quant/Slyc_Day3_Rep2_Quant/
+Solanum lycopersicum,Leaves,SRS5681936,3,1,SRR10485591,Salmon_Quant/Slyc_Day3_Rep1_Quant/
+Solanum lycopersicum,Leaves,SRS5681935,2,4,SRR10485589,Salmon_Quant/Slyc_Day2_Rep4_Quant/
+Solanum lycopersicum,Leaves,SRS5681934,2,3,SRR10485588,Salmon_Quant/Slyc_Day2_Rep3_Quant/
+Solanum lycopersicum,Leaves,SRS5681933,2,2,SRR10485587,Salmon_Quant/Slyc_Day2_Rep2_Quant/
+Solanum lycopersicum,Leaves,SRS5681932,2,1,SRR10485586,Salmon_Quant/Slyc_Day2_Rep1_Quant/
+Solanum lycopersicum,Leaves,SRS5681931,1,4,SRR10485585,Salmon_Quant/Slyc_Day1_Rep4_Quant/
+Solanum lycopersicum,Leaves,SRS5681930,1,3,SRR10485584,Salmon_Quant/Slyc_Day1_Rep3_Quant/
+Solanum lycopersicum,Leaves,SRS5681929,1,2,SRR10485583,Salmon_Quant/Slyc_Day1_Rep2_Quant/
+Solanum lycopersicum,Leaves,SRS5681928,1,1,SRR10485582,Salmon_Quant/Slyc_Day1_Rep1_Quant/
+Solanum lycopersicum,Leaves,SRS5681927,0,4,SRR10485581,Salmon_Quant/Slyc_Day0_Rep4_Quant/
+Solanum lycopersicum,Leaves,SRS5681926,0,3,SRR10485580,Salmon_Quant/Slyc_Day0_Rep3_Quant/
+Solanum lycopersicum,Leaves,SRS5681925,0,2,SRR10485579,Salmon_Quant/Slyc_Day0_Rep2_Quant/
+Solanum lycopersicum,Leaves,SRS5681924,0,1,SRR10485578,Salmon_Quant/Slyc_Day0_Rep1_Quant/

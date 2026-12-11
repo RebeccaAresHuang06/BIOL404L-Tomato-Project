@@ -1,0 +1,253 @@
+---
+title: "Final Project"
+author: "Annie Yan"
+date: 2026-11-2
+projects: "Tomato metadata"
+keywords:
+  - tomato
+  - plant
+---
+
+# Download Metadata & Upload to HPC
+---
+
+link: `https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/036/512/215/GCF_036512215.1_SLM_r2.1/`
+
+Download the files with suffix "fna.gz", "gff.gz", and "gtf.gz".
+Open a GitBash file ***on your own computer***, upload files to your HPC:
+
+```bash
+scp "C:/E_/W&M/BIOL 404 BioInformatics/BIOL 404 Lab/Final Project/GCF_036512215.1_SLM_r2.1_genomic.fna.gz" yyan11@bora.sciclone.wm.edu:~/scr10/Biol404L/
+
+scp "C:/E_/W&M/BIOL 404 BioInformatics/BIOL 404 Lab/Final Project/GCF_036512215.1_SLM_r2.1_genomic.gff.gz" yyan11@bora.sciclone.wm.edu:~/scr10/Biol404L
+
+scp "C:/E_/W&M/BIOL 404 BioInformatics/BIOL 404 Lab/Final Project/GCF_036512215.1_SLM_r2.1_genomic.gtf.gz" yyan11@bora.sciclone.wm.edu:~/scr10/Biol404L
+
+scp "C:/E_/W&M/BIOL 404 BioInformatics/BIOL 404 Lab/Final Project/prep_for_lab.py" yyan11@bora.sciclone.wm.edu:~/scr10/Biol404L
+```
+Unzip the gz files
+```bash
+gunzip *gz
+```
+
+---
+
+# Prepare Your HPC & Activate Bora:
+
+```bash
+ssh yyan11@bora.sciclone.wm.edu
+cd scr10/Biol404L
+mkdir tomato_project
+
+# Prepare folders
+cp -r Slurm_Scripts tomato_project
+cd tomato_project
+mkdir raw_read_prep
+
+# Activate Bora
+module load miniforge3
+conda activate sra_prep
+```
+::: {.callout-note title="Note"}
+You can check the previous Slurm_Scripts folder to check whether there are unwanted files.
+Use ***rm*** command to remove them.
+:::
+---
+
+# Preparing Dataset for Salmon
+
+1. Install packages 
+```bash
+conda install gffread biopython -y
+
+python prep_for_lab.py GCF_036512215.1_SLM_r2.1_genomic.fna GCF_036512215.1_SLM_r2.1_genomic.gff tomato_plant
+```
+::: {.callout-note title="Note"}
+tomato_plant: the name you create for output file.
+:::
+
+2. Download Tomato Metadata
+```bash
+cd raw_read_prep/
+
+# refer to the name of the sh files
+ls ../cd/Slurm_Scripts/
+
+nano ../cd/Slurm_Scripts/[sra_download.sh]
+```
+  This should look like
+```bash
+#!/bin/bash
+#SBATCH --job-name=sra-download
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH -t 1:00:00
+#SBATCH --mem=8G
+
+for seqrun in SRR[10485594]
+SRR[10485593] SRR[10485592]
+do
+ prefetch -v $seqrun
+done
+```
+  Submit the job
+```bash
+sbatch ../Slurm_Scripts/sra_download.sh
+
+squeue --m
+```
+3. Unpacking SRA Dataset
+```bash
+nano ../Slurm_Scripts/sra_fastq_dump.sh
+```
+  This should look like:
+```bash
+#!/bin/bash
+#SBATCH --job-name=fq_dump
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH -t 1:00:00
+#SBATCH --mem=8G
+
+parallel-fastq-dump --split-files \
+     --gzip \
+     --threads 8 \
+     -s SRR[10485594]\
+     -O [Slyc_Day3_Rep4]
+```
+  Submit the job:
+```bash
+sbatch ../Slurm_Scripts/sra_fastq_dump.sh
+
+squeue --m
+```
+
+4. Trimming the Dataset
+```bash
+nano ../Slurm_Scripts/sra_fastq_trim.sh
+```
+This should look like:
+```bash
+#!/bin/bash
+#SBATCH --job-name=fq_trim
+#SBATCH --nodes=1
+#SBATCH --ntasks=8
+#SBATCH -t 1:00:00
+#SBATCH --mem=8G
+
+fastp \
+     -i Slyc_Day0_Rep1/SRR10485578_1.fastq.gz \
+     -I Slyc_Day0_Rep1/SRR10485578_2.fastq.gz \
+     -o Slyc_Day0_Rep1.Fwd.20q.80nt.fastq.gz \
+     -O Slyc_Day0_Rep1.Rev.20q.80nt.fastq.gz \
+     -h Slyc_Day0_Rep1.html \
+     -R "Slyc_Day0_Rep1 Report" \
+     -q 20  \
+     -l 80 \
+     -w 8 \
+     -r
+```
+
+5. Set up Salmon Index
+```bash
+# Make a new folder for the quantification data
+cd ..
+mkdir trans_quant
+cd trans_quant
+
+# Generate the indexed dataset using cat command
+cat tomato_plant.Transcripts.Final.fasta tomato_plant.Genome.fasta > Lycopersicon.Txm_Gnm.fasta
+```
+::: {.callout-caution title="Caution"}
+You should already have files tomato_plant.Genome.fasta,  tomato_plant.Transcripts.Final.fasta, and tomato_plant.Decoys.txt in the porject folder.
+
+If not, use ***mv*** command to move it into the trans_quant folder.
+
+**Should do the transcript before genome!**
+:::
+
+```bash
+# Activate txpt_quant functions
+(module load miniforge3)
+conda activate txpt_quant
+
+nano ../Slurm_Scripts/salmon_run.sh
+
+sbatch ../Slurm_Scripts/salmon_run.sh
+squeue --m
+```
+
+This should looks like:
+```bash
+salmon index \
+     -p 8 \
+     -d tomato_plant.Decoys.txt \
+     -i slyc_index \
+     -t Lycopersicon.Txm_Gnm.fasta
+```
+::: {.callout-note title="Note"}
+index: tells Salmon that we are preparing its index
+-p: number of threads to use (this should ideally be the same as --ntasks)
+-d: PATH to the decoys.txt file (these are just the name of the genome sequences)
+-i: what you would like Salmon to name your index
+-t: PATH to the merge transcriptome and genome fasta files
+:::
+
+6. Quantify Transcript Abundance
+```bash
+nano ../Slurm_Scripts/salmon_run.sh
+
+sbatch ../Slurm_Scripts/salmon_run.sh
+squeue --m
+```
+
+This should look like:
+```bash
+salmon quant \
+     -i slyc_index \
+     -l A \
+     -1 /sciclone/scr10/yyan11/Biol404L/tomato_project/raw_read_prep/Slyc_Day0_Rep1.Fwd.20q.80nt.fastq.gz \
+     -2 /sciclone/scr10/yyan11/Biol404L/tomato_project/raw_read_prep/Slyc_Day0_Rep1.Rev.20q.80nt.fastq.gz \
+     -p 8 \
+     -o Salmon_Quant/Slyc_Day0_Rep1_Quant
+```
+::: {.callout-note title="Note"}
+quant: tells Salmon that we are quantifying transcript expression
+-i: PATH to the Salmon index
+-l: specify what type of sequencing library we used (A tells Salmon to determine this automatically)
+-1: PATH to the forward reads
+-2: PATH to the reverse reads
+-p: number of threads to use (this should ideally be the same as --ntasks)
+-o: what you would like Salmon to name the output directories it is going to make
+:::
+
+7. Download data to your computer
+
+Open a new Gitbash file
+```bash
+cd "/c/E_/W&M/BIOL 404 Bioinformatics/BIOL 404 Lab/Final Project/Salmon_Quant"
+
+scp -r yyan11@bora.sciclone.wm.edu:~/scr10/Biol404L/tomato_project/trans_quant/Salmon_Quant/Slyc* .
+```
+---
+# Analyze the data
+# Lable Metadata
+```bash
+# On your own terminal,
+cd "/c/E_/W&M/BIOL 404 Bioinformatics/BIOL 404 Lab/Guided_DGE_Data/quant_data"
+
+
+
+```bash
+This is a code
+```
+
+::: {.callout-note title="Note"}
+This is a note.
+:::
+
+::: {.callout-caution title="Caution"}
+This is a Caution.
+:::
+
+

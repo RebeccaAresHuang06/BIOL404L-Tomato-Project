@@ -1,0 +1,26 @@
+{
+  "read_files": [
+    "/sciclone/scr10/yyan11/Biol404L/tomato_project/raw_read_prep/Slyc_Day3_Rep2.Fwd.20q.80nt.fastq.gz",
+    "/sciclone/scr10/yyan11/Biol404L/tomato_project/raw_read_prep/Slyc_Day3_Rep2.Rev.20q.80nt.fastq.gz"
+  ],
+  "expected_format": "ISR",
+  "compatible_fragment_ratio": 0.9960302111055979,
+  "num_compatible_fragments": 10598877,
+  "num_incompatible_fragments": 42243,
+  "num_assigned_fragments": 10598877,
+  "num_frags_with_concordant_consistent_mappings": 10308248,
+  "num_frags_with_inconsistent_or_orphan_mappings": 335688,
+  "strand_mapping_bias": 0.0037227091054344904,
+  "IU": 0,
+  "ISF": 38518,
+  "ISR": 10308248,
+  "OU": 0,
+  "OSF": 0,
+  "OSR": 0,
+  "MU": 0,
+  "MSF": 0,
+  "MSR": 0,
+  "U": 0,
+  "SF": 130438,
+  "SR": 166732
+}

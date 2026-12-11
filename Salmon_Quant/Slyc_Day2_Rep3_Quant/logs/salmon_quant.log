@@ -1,0 +1,10 @@
+salmon (rust port, reads mode) v2.7.0
+start: Mon Nov  9 15:33:57 2026
+end:   Mon Nov  9 15:36:05 2026
+library type: A
+mapping type: mapping
+observed fragments: 35957730
+mapped fragments: 9181162
+mapping rate: 25.5332%
+number of equivalence classes: 3213
+fragment length mean (sd): 306.42 (86.29)
